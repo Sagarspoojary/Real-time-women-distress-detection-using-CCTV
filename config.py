@@ -6,7 +6,7 @@ try:
 except ImportError:
     pass
 
-# Configuration file for Women Distress Detection AI
+# Configuration file for AegisSafe
 
 # Weights pathing
 WEAPON_MODEL_PATH = "models/model3b/best.pt"

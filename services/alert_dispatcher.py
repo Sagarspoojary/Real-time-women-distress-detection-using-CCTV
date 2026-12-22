@@ -174,7 +174,7 @@ def _build_html_email(
             <td style="background:linear-gradient(135deg,#7f1d1d 0%,#991b1b 50%,#b91c1c 100%);padding:28px 32px;text-align:center;">
               <div style="font-size:36px;margin-bottom:8px;">&#128680;</div>
               <h1 style="margin:0;font-size:22px;font-weight:800;color:#ffffff;letter-spacing:2px;text-transform:uppercase;">EMERGENCY ALERT</h1>
-              <p style="margin:6px 0 0;font-size:13px;color:#fca5a5;letter-spacing:1px;">AI-POWERED WOMEN SAFETY MONITORING SYSTEM</p>
+              <p style="margin:6px 0 0;font-size:13px;color:#fca5a5;letter-spacing:1px;">AEGISSAFE — AI SAFETY MONITORING SYSTEM</p>
             </td>
           </tr>
           <tr>
@@ -565,7 +565,13 @@ class AlertDispatcher:
                 f"Immediate action required."
             )
             try:
-                sms_res = self._sms_service.send_sms(sms_text, to_number=recipient, incident_id=incident_id)
+                sms_res = self._sms_service.send_sms(
+                    sms_text,
+                    to_number=recipient,
+                    incident_id=incident_id,
+                    retries=ALERT_MAX_RETRIES,
+                    retry_delay=ALERT_RETRY_DELAY_SECONDS,
+                )
                 elapsed = (time.perf_counter() - t_sms_start) * 1000.0
                 t_sms_finish_wall = time.time()
                 meta = getattr(self._sms_service, "last_result", {})
@@ -590,7 +596,11 @@ class AlertDispatcher:
                 logger.error(f"[AlertDispatcher] [{incident_id}] SMS dispatch unexpected error: {e}")
                 results_summary["sms"] = f"FAILED: {e} ({elapsed:.1f}ms)"
 
-        if self._sms_service.enabled and confidence >= SMS_ALERT_THRESHOLD:
+        sms_enabled_now = self._sms_service.enabled or (
+            os.environ.get("SMS_ENABLED") or os.environ.get("ENABLE_SMS_ALERTS") or "false"
+        ).lower() in ("true", "1", "yes")
+        sms_thresh = float(os.environ.get("SMS_ALERT_THRESHOLD", str(SMS_ALERT_THRESHOLD)))
+        if sms_enabled_now and confidence >= sms_thresh:
             threads.append(threading.Thread(target=_dispatch_sms, name=f"sms-{incident_id}", daemon=True))
 
         # 3. VOICE CALL DISPATCH WORKER (Runs concurrently)
@@ -612,5 +622,22 @@ class AlertDispatcher:
         # Await completion of all independent notification channels
         for t in threads:
             t.join()
+
+        # Update DB alert_status so history accurately reflects SENT vs FAILED
+        try:
+            email_ok = str(results_summary.get("email", "")).startswith("SUCCESS")
+            sms_ok = str(results_summary.get("sms", "")).startswith("ACCEPTED")
+            final_status = "SENT" if (email_ok or sms_ok) else (
+                "FAILED" if ("FAILED" in str(results_summary.get("email")) or "FAILED" in str(results_summary.get("sms"))) else "SKIPPED"
+            )
+            from database.database import SessionLocal
+            from database import crud
+            db = SessionLocal()
+            try:
+                crud.update_alert_status(db, incident_id, final_status)
+            finally:
+                db.close()
+        except Exception as status_err:
+            logger.debug(f"[AlertDispatcher] Could not update DB alert_status for {incident_id}: {status_err}")
 
         logger.info(f"[AlertDispatcher Summary] Incident {incident_id} Dispatch Results: {results_summary}")

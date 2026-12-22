@@ -15,10 +15,12 @@ import axios from "axios";
 import { 
   API_BASE_URL,
   fetchNotificationSettings,
+  fetchTextBeeDeviceStatus,
   updateNotificationSettings,
   resetNotificationRecipient,
   sendTestSms,
-  type NotificationSettingsSummary
+  type NotificationSettingsSummary,
+  type TextBeeDeviceStatus
 } from "../../services/api";
 import { 
   FiSliders, 
@@ -100,6 +102,7 @@ const Settings: React.FC = () => {
 
   // Dynamic SMS & Notification Gateway State
   const [notificationSettings, setNotificationSettings] = useState<NotificationSettingsSummary | null>(null);
+  const [deviceStatus, setDeviceStatus] = useState<TextBeeDeviceStatus | null>(null);
   const [loadingNotificationSettings, setLoadingNotificationSettings] = useState(false);
   const [smsRecipientInput, setSmsRecipientInput] = useState("");
   const [savingSmsRecipient, setSavingSmsRecipient] = useState(false);
@@ -116,8 +119,12 @@ const Settings: React.FC = () => {
   const loadNotificationSettings = async () => {
     setLoadingNotificationSettings(true);
     try {
-      const summary = await fetchNotificationSettings();
+      const [summary, devStatus] = await Promise.all([
+        fetchNotificationSettings(),
+        fetchTextBeeDeviceStatus().catch(() => null),
+      ]);
       setNotificationSettings(summary);
+      setDeviceStatus(devStatus);
       setSmsRecipientInput(summary.sms_recipient_number || "");
       if (summary.sms_enabled !== undefined) {
         setNotifySms(summary.sms_enabled);
@@ -516,14 +523,22 @@ const Settings: React.FC = () => {
                   {/* Status Badges */}
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className={`px-2 py-0.5 rounded text-[9px] font-extrabold uppercase border flex items-center gap-1 ${
-                      notificationSettings?.textbee_configured 
-                        ? 'bg-emerald-950/40 border-emerald-500/30 text-emerald-400' 
+                      notificationSettings?.textbee_configured
+                        ? deviceStatus && !deviceStatus.online
+                          ? 'bg-red-950/40 border-red-500/30 text-red-400'
+                          : 'bg-emerald-950/40 border-emerald-500/30 text-emerald-400'
                         : 'bg-amber-950/40 border-amber-500/30 text-amber-400'
                     }`}>
                       {notificationSettings?.textbee_configured ? (
-                        <>
-                          <FiCheckCircle className="w-3 h-3" /> Gateway Online
-                        </>
+                        deviceStatus && !deviceStatus.online ? (
+                          <>
+                            <FiAlertTriangle className="w-3 h-3" /> Phone Gateway Offline
+                          </>
+                        ) : (
+                          <>
+                            <FiCheckCircle className="w-3 h-3" /> Gateway Online
+                          </>
+                        )
                       ) : (
                         <>
                           <FiAlertTriangle className="w-3 h-3" /> Gateway Unconfigured
@@ -540,6 +555,30 @@ const Settings: React.FC = () => {
                     </span>
                   </div>
                 </div>
+
+                {/* Live Phone Gateway Diagnostic Banner */}
+                {deviceStatus && deviceStatus.configured && !deviceStatus.online && (
+                  <div className="p-3 bg-red-950/30 border border-red-500/30 rounded-xl text-[10px] text-red-200 flex items-start justify-between gap-3">
+                    <div className="flex items-start gap-2">
+                      <FiAlertTriangle className="text-red-400 w-4 h-4 flex-shrink-0 mt-0.5" />
+                      <div>
+                        <span className="font-bold text-red-300 uppercase">Android SMS Phone Offline / Asleep: </span>
+                        {deviceStatus.device_name || "TextBee Phone"} last checked in{" "}
+                        {deviceStatus.heartbeat_age_minutes != null
+                          ? `${Math.round(deviceStatus.heartbeat_age_minutes)} min ago`
+                          : "unknown time ago"}
+                        . SMS requests will stay queued until you open the TextBee app on that phone with mobile data/Wi-Fi enabled and disable Android battery optimization.
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={loadNotificationSettings}
+                      className="px-2 py-1 rounded bg-red-900/40 hover:bg-red-800/50 border border-red-500/30 text-red-200 font-bold uppercase cursor-pointer flex-shrink-0"
+                    >
+                      Recheck
+                    </button>
+                  </div>
+                )}
 
                 {/* Current Active Number Summary */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-900/40 p-3.5 rounded-xl border border-slate-800/80 text-[11px]">
@@ -897,7 +936,7 @@ const Settings: React.FC = () => {
                 <div className="grid grid-cols-2 gap-4 font-semibold text-slate-500">
                   <div>
                     <span className="text-[9px] text-slate-500 block uppercase">Project Name</span>
-                    <span className="font-bold text-slate-300">Real-Time Safety Monitoring System using Computer Vision</span>
+                    <span className="font-bold text-slate-300">AegisSafe</span>
                   </div>
                   <div>
                     <span className="text-[9px] text-slate-500 block uppercase">Version Release</span>

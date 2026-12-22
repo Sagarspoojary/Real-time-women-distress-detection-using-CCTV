@@ -186,7 +186,7 @@ class EmailService:
             "🚨 EMERGENCY ALERT — Violence / Distress Detected\n\n"
             "This email requires an HTML-capable client to view properly.\n"
             "Please open this message in a modern email client.\n\n"
-            "This is an automated alert from the AI Safety Monitoring System."
+            "This is an automated alert from AegisSafe."
         )
         body_alternative.attach(MIMEText(plain_text, "plain", "utf-8"))
         body_alternative.attach(MIMEText(html_body, "html", "utf-8"))

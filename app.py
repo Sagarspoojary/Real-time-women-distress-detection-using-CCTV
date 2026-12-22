@@ -33,7 +33,7 @@ from routes.ws import broadcast_loop
 from services.evidence_cleanup_service import start_cleanup_task
 import asyncio
 
-app = FastAPI(title="Women Distress AI")
+app = FastAPI(title="AegisSafe")
 
 @app.on_event("startup")
 async def startup_event():
@@ -68,7 +68,7 @@ FRONTEND_BUILT = os.path.exists(FRONTEND_DIST)
 # ─── API Health check ─────────────────────────────────────────────────────────
 @app.get("/health")
 async def health():
-    return {"status": "online", "message": "Women Distress AI Backend Service is running."}
+    return {"status": "online", "message": "AegisSafe Backend Service is running."}
 
 # ─── Outputs (processed videos) ──────────────────────────────────────────────
 app.mount("/outputs", StaticFiles(directory="outputs"), name="outputs")
@@ -117,6 +117,6 @@ else:
     async def root():
         return {
             "status": "online",
-            "message": "Women Distress AI Backend Service is running.",
+            "message": "AegisSafe Backend Service is running.",
             "note": "Frontend not built. Run: cd frontend && npm run build"
         }

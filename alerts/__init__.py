@@ -1,1 +1,1 @@
-# alerts package — Women Distress AI
+# alerts package — AegisSafe

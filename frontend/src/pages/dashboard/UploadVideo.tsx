@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import axios from "axios";
 import { uploadAndAnalyzeVideo, API_BASE_URL } from "../../services/api";
 import { useLocation } from "../../contexts/LocationContext";
+import { useDashboard } from "../../contexts/DashboardContext";
 import toast from "react-hot-toast";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
@@ -27,6 +28,7 @@ import { BsBoundingBox } from "react-icons/bs";
 
 const UploadVideo: React.FC = () => {
   const { location } = useLocation();
+  const { refreshNotifications } = useDashboard();
   const [file, setFile] = useState<File | null>(null);
   const [dragActive, setDragActive] = useState(false);
   const [originalUrl, setOriginalUrl] = useState<string | null>(null);
@@ -194,6 +196,7 @@ const UploadVideo: React.FC = () => {
         };
         const existingHistory = JSON.parse(localStorage.getItem("distress_ai_history") || "[]");
         localStorage.setItem("distress_ai_history", JSON.stringify([historyItem, ...existingHistory]));
+        refreshNotifications();
       } catch (storageErr) {
         console.error("Failed to write to local storage logs", storageErr);
       }

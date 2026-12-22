@@ -119,9 +119,13 @@ const IncidentCard: React.FC<IncidentCardProps> = ({
           <FiClock /> <span>{uploadDate} @ {uploadTime}</span>
         </div>
         
-        {/* Future Location placeholder */}
         <div className="flex items-center gap-1 text-[10px] text-slate-500">
-          <FiMapPin /> <span className="font-bold uppercase tracking-wider">Sector B (CS)</span>
+          <FiMapPin />{" "}
+          <span className="font-bold uppercase tracking-wider">
+            {incident.modelData?.location?.latitude != null
+              ? `${Number(incident.modelData.location.latitude).toFixed(4)}, ${Number(incident.modelData.location.longitude).toFixed(4)}`
+              : "SMVITM Campus"}
+          </span>
         </div>
 
         <span className={`px-2.5 py-0.5 rounded border text-[8px] font-bold uppercase tracking-wider flex items-center gap-1 ${style.bg}`}>

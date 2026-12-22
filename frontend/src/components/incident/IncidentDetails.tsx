@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import type { IncidentData } from "./IncidentCard";
 import HistoryJsonViewer from "../history/HistoryJsonViewer";
 import EmergencyPanel from "./EmergencyPanel";
-import { API_BASE_URL } from "../../services/api";
+import { API_BASE_URL, dispatchEmergencyAlert } from "../../services/api";
 import { 
   FiClock, 
   FiTarget, 
@@ -19,15 +19,75 @@ interface IncidentDetailsProps {
 
 const IncidentDetails: React.FC<IncidentDetailsProps> = ({ incident }) => {
   const [expandedJson, setExpandedJson] = useState(false);
+  const [dispatching, setDispatching] = useState(false);
 
   const processedUrl = `${API_BASE_URL}/outputs/debug_tracking.mp4?t=${incident.id}`;
-  const modelData = incident.modelData;
+  const modelData = incident.modelData || {};
+
+  const handleDispatchTeam = async () => {
+    setDispatching(true);
+    try {
+      const res = await dispatchEmergencyAlert({
+        incident_id: incident.id,
+        persons: modelData.persons || [],
+        model1: modelData.model1 || {},
+        model2: modelData.model2 || {},
+        timestamp: incident.timestamp,
+        video_name: incident.videoName,
+        force: true,
+      });
+      if (res.status === "success") {
+        const parts: string[] = [];
+        if (res.emails_sent && res.emails_sent > 0) parts.push(`${res.emails_sent} email(s)`);
+        if (res.sms_sent) parts.push("SMS queued");
+        toast.success(`Emergency alert dispatched (${parts.join(" + ") || "sent"})!`);
+      } else {
+        toast.error(res.reason || "Failed to dispatch emergency alert.");
+      }
+    } catch (err: any) {
+      toast.error(err.response?.data?.detail || err.message || "Dispatch request failed.");
+    } finally {
+      setDispatching(false);
+    }
+  };
+
+  const handleShareLog = async () => {
+    const loc = modelData.location;
+    const mapsUrl =
+      loc?.latitude != null && loc?.longitude != null
+        ? `https://www.google.com/maps?q=${loc.latitude},${loc.longitude}`
+        : "Location unavailable";
+    const summary = [
+      `EMERGENCY ALERT — Incident #${incident.id}`,
+      `Source: ${incident.videoName}`,
+      `Time: ${new Date(incident.timestamp).toLocaleString()}`,
+      `Violence: ${modelData.model1?.prediction || "N/A"} (${modelData.model1?.confidence || 0}%)`,
+      `Distress: ${modelData.model2?.prediction || "N/A"} (${modelData.model2?.confidence || 0}%)`,
+      `Location: ${mapsUrl}`,
+    ].join("\n");
+
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: `Incident #${incident.id}`, text: summary });
+      } else {
+        await navigator.clipboard.writeText(summary);
+        toast.success("Incident summary & GPS link copied to clipboard!");
+      }
+    } catch {
+      try {
+        await navigator.clipboard.writeText(summary);
+        toast.success("Incident summary copied to clipboard!");
+      } catch {
+        toast.error("Could not share incident log.");
+      }
+    }
+  };
 
   const handleExportReport = () => {
     // Generate simple text report download
     const reportContent = `
-WOMEN DISTRESS AI - INCIDENT REPORT
-==================================
+AEGISSAFE - INCIDENT REPORT
+===========================
 Incident ID: #${incident.id}
 Video Target: ${incident.videoName}
 Timestamp: ${incident.timestamp}
@@ -110,7 +170,10 @@ ${modelData.persons?.map((p: any) => `Track ID: ${p.track_id} | Distress: ${p.di
       {/* 2. Emergency Action controls */}
       <EmergencyPanel 
         onExportReport={handleExportReport} 
-        onDownloadEvidence={handleDownloadEvidence} 
+        onDownloadEvidence={handleDownloadEvidence}
+        onDispatchTeam={handleDispatchTeam}
+        onShareLog={handleShareLog}
+        dispatching={dispatching}
       />
 
       {/* 3. Model Results & Tracked target lists */}
@@ -179,15 +242,18 @@ ${modelData.persons?.map((p: any) => `Track ID: ${p.track_id} | Distress: ${p.di
                     </div>
                   </div>
 
-                  {/* Future Placeholder labels */}
                   <div className="border-t border-slate-900/60 pt-2 space-y-1 text-[9px]">
                     <div className="flex justify-between text-slate-500">
                       <span>Gender Classifier</span>
-                      <span className="font-bold tracking-widest text-[8px] uppercase text-indigo-500">Not Available</span>
+                      <span className="font-bold tracking-widest text-[8px] uppercase text-cyan-400">
+                        {person.gender || "Unknown"}{person.gender_confidence ? ` (${(person.gender_confidence * 100).toFixed(0)}%)` : ""}
+                      </span>
                     </div>
                     <div className="flex justify-between text-slate-500">
                       <span>Identity Recognition</span>
-                      <span className="font-bold tracking-widest text-[8px] uppercase text-indigo-500">Not Available</span>
+                      <span className="font-bold tracking-widest text-[8px] uppercase text-indigo-400">
+                        {person.recognized_name || person.identity || "Unknown"}
+                      </span>
                     </div>
                   </div>
                 </div>

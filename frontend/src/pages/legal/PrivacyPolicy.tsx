@@ -33,7 +33,7 @@ export const PrivacyPolicy: React.FC = () => {
           1. Introduction & Statutory Scope
         </h2>
         <p className="text-slate-300 leading-relaxed mb-4">
-          This Privacy Policy and Data Protection Notice (“Privacy Policy”) governs the collection, processing, storage, and protection of digital personal data by <strong>AegisSafe AI Technologies Pvt. Ltd.</strong> (“Company”, “we”, “our”, or “us”) in connection with the <strong>Real-Time Safety Monitoring System using Computer Vision</strong> (“System” or “Platform”).
+          This Privacy Policy and Data Protection Notice (“Privacy Policy”) governs the collection, processing, storage, and protection of digital personal data by <strong>AegisSafe Technologies Pvt. Ltd.</strong> (“Company”, “we”, “our”, or “us”) in connection with <strong>AegisSafe</strong> (“System” or “Platform”).
         </p>
         <p className="text-slate-300 leading-relaxed mb-4">
           This policy is formulated in strict accordance with the provisions of:

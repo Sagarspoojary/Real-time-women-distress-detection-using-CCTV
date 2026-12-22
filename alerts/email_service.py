@@ -1,7 +1,7 @@
 """
 alerts/email_service.py
 ========================
-SMTP email sender for Women Distress AI alerts.
+SMTP email sender for AegisSafe alerts.
 
 Features:
   - Connects to Gmail SMTP via STARTTLS (port 587)
@@ -50,7 +50,7 @@ Google Maps Link:     {location.get('maps_link')}"""
 
     return f"""
 ╔══════════════════════════════════════════════╗
-║       WOMEN DISTRESS AI — EMERGENCY ALERT    ║
+║       AEGISSAFE — EMERGENCY ALERT            ║
 ╚══════════════════════════════════════════════╝
 
 A possible women distress situation has been detected.
@@ -83,7 +83,7 @@ GEOLOCATION & LIVE GPS
 SYSTEM INFO
 ────────────────────────────────────────────────
 
-System:   Women Distress AI
+System:   AegisSafe
 Model 1:  Violence Detection (VideoMAE)
 Model 2:  Distress Classification (VideoMAE)
 Model 3:  Person Detection + Tracking (YOLO11n + ByteTrack)
@@ -159,7 +159,7 @@ def _build_html_body(alert_info: dict) -> str:
 <body>
   <div class="card">
     <div class="header">
-      <h1>🚨 WOMEN DISTRESS ALERT</h1>
+      <h1>🚨 AEGISSAFE — EMERGENCY ALERT</h1>
       <p>An emergency situation requires your immediate attention.</p>
     </div>
     <div class="body">
@@ -186,7 +186,7 @@ def _build_html_body(alert_info: dict) -> str:
       </p>
     </div>
     <div class="footer">
-      Women Distress AI System &nbsp;|&nbsp; Automated Alert &nbsp;|&nbsp; Do not reply
+      AegisSafe &nbsp;|&nbsp; Automated Alert &nbsp;|&nbsp; Do not reply
     </div>
   </div>
 </body>

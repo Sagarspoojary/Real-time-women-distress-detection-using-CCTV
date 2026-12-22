@@ -93,6 +93,21 @@ async def reset_notification_recipient(
         logger.error(f"[Settings] Error resetting recipient: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
+@router.get("/settings/notifications/device-status")
+async def get_sms_device_status():
+    """
+    Queries TextBee for live Android gateway phone status and last heartbeat age.
+    """
+    try:
+        sms_service = SMSService()
+        return {
+            "status": "success",
+            "device": sms_service.get_device_status(),
+        }
+    except Exception as e:
+        logger.error(f"[Settings] Error checking TextBee device status: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
 @router.post("/settings/notifications/test-sms")
 async def send_test_sms(
     payload: Optional[TestSMSPayload] = Body(default=None),
@@ -112,7 +127,7 @@ async def send_test_sms(
 
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     test_message = (
-        f"[Women Distress AI] Test verification SMS: Emergency SMS notification channel is operational.\n"
+        f"[AegisSafe] Test verification SMS: Emergency SMS notification channel is operational.\n"
         f"Timestamp: {timestamp}\n"
         f"Recipient Verified."
     )
@@ -124,7 +139,7 @@ async def send_test_sms(
         if success:
             return {
                 "status": "success",
-                "message": f"Test SMS successfully dispatched via TextBee.",
+                "message": "Test SMS successfully dispatched via TextBee.",
                 "details": meta
             }
         else:

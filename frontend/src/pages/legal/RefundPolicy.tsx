@@ -29,7 +29,7 @@ export const RefundPolicy: React.FC = () => {
           1. Policy Overview & Commercial Scope
         </h2>
         <p className="text-slate-300 leading-relaxed mb-4">
-          At <strong>AegisSafe AI Technologies Pvt. Ltd.</strong>, we are committed to transparent, customer-centric billing for our Real-Time Safety Monitoring System using Computer Vision surveillance platform, on-premise AI acceleration licenses, and cloud support services.
+          At <strong>AegisSafe Technologies Pvt. Ltd.</strong>, we are committed to transparent, customer-centric billing for the AegisSafe surveillance platform, on-premise AI acceleration licenses, and cloud support services.
         </p>
         <p className="text-slate-300 leading-relaxed">
           This Refund & Cancellation Policy outlines your rights regarding software subscription cancellations, refund eligibility periods, hardware returns, and service downtime credits in accordance with the <strong>Consumer Protection Act, 2019</strong> and applicable Indian commercial laws.

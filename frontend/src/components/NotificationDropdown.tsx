@@ -1,21 +1,31 @@
 import React, { useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { FiBell, FiAlertCircle, FiCheckCircle } from "react-icons/fi";
+import { useDashboard } from "../contexts/DashboardContext";
+import toast from "react-hot-toast";
 
 interface NotificationDropdownProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
-const mockNotifications = [
-  { id: 1, type: "danger", title: "Assault Anomaly Detected", desc: "Camera Feed 04 - Sector B", time: "2m ago" },
-  { id: 2, type: "warning", title: "Camera Offline Warning", desc: "Camera Feed 12 - Parking Exit", time: "15m ago" },
-  { id: 3, type: "info", title: "Model Config Update", desc: "Confidence threshold set to 55%", time: "1h ago" }
-];
+function formatRelativeTime(iso: string): string {
+  const ms = Date.now() - new Date(iso).getTime();
+  if (Number.isNaN(ms) || ms < 0) return "Just now";
+  const mins = Math.floor(ms / 60000);
+  if (mins < 1) return "Just now";
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  const days = Math.floor(hrs / 24);
+  return `${days}d ago`;
+}
 
 const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isOpen, onClose }) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
+  const { notifications, unreadCount, markNotificationRead, clearAllNotifications } = useDashboard();
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -28,6 +38,8 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isOpen, onC
     }
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [isOpen, onClose]);
+
+  const recentNotifications = notifications.slice(0, 8);
 
   return (
     <AnimatePresence>
@@ -43,35 +55,70 @@ const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isOpen, onC
           {/* Header */}
           <div className="px-4 py-3 border-b border-slate-800/80 bg-slate-900/30 flex justify-between items-center">
             <h4 className="font-bold text-xs uppercase tracking-wider text-white flex items-center gap-2">
-              <FiBell className="text-cyan-400" /> Notifications
+              <FiBell className="text-cyan-400" /> Notifications {unreadCount > 0 && `(${unreadCount})`}
             </h4>
-            <button className="text-[10px] font-bold text-cyan-400 hover:text-cyan-300 uppercase transition-colors">
-              Clear All
-            </button>
+            {notifications.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  clearAllNotifications();
+                  toast.success("Notifications cleared.");
+                }}
+                className="text-[10px] font-bold text-cyan-400 hover:text-cyan-300 uppercase transition-colors cursor-pointer"
+              >
+                Clear All
+              </button>
+            )}
           </div>
 
           {/* List */}
           <div className="max-h-64 overflow-y-auto divide-y divide-slate-900/85">
-            {mockNotifications.map((notif) => (
-              <div key={notif.id} className="p-4 hover:bg-slate-950/30 transition-all flex gap-3">
-                <div className={`mt-0.5 p-1.5 rounded-lg border flex-shrink-0 ${
-                  notif.type === "danger" 
-                    ? "bg-red-950/20 border-red-500/20 text-red-400"
-                    : notif.type === "warning"
-                    ? "bg-amber-950/20 border-amber-500/20 text-amber-400"
-                    : "bg-cyan-950/20 border-cyan-500/20 text-cyan-400"
-                }`}>
-                  {notif.type === "danger" ? <FiAlertCircle /> : notif.type === "warning" ? <FiAlertCircle /> : <FiCheckCircle />}
-                </div>
-                <div className="flex-grow">
-                  <div className="flex justify-between items-start">
-                    <h5 className="text-xs font-bold text-slate-100">{notif.title}</h5>
-                    <span className="text-[9px] font-semibold text-slate-500">{notif.time}</span>
-                  </div>
-                  <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">{notif.desc}</p>
-                </div>
+            {recentNotifications.length === 0 ? (
+              <div className="p-6 text-center text-xs text-slate-500">
+                No active incident notifications.
               </div>
-            ))}
+            ) : (
+              recentNotifications.map((notif) => {
+                const isDanger = notif.severity === "Critical" || notif.severity === "Emergency";
+                return (
+                  <button
+                    key={notif.id}
+                    type="button"
+                    onClick={() => {
+                      markNotificationRead(notif.id);
+                      onClose();
+                      navigate("/dashboard/notifications");
+                    }}
+                    className={`w-full text-left p-4 hover:bg-slate-950/30 transition-all flex gap-3 cursor-pointer ${
+                      notif.unread ? "bg-cyan-950/10" : ""
+                    }`}
+                  >
+                    <div
+                      className={`mt-0.5 p-1.5 rounded-lg border flex-shrink-0 ${
+                        isDanger
+                          ? "bg-red-950/20 border-red-500/20 text-red-400"
+                          : "bg-cyan-950/20 border-cyan-500/20 text-cyan-400"
+                      }`}
+                    >
+                      {isDanger ? <FiAlertCircle /> : <FiCheckCircle />}
+                    </div>
+                    <div className="flex-grow min-w-0">
+                      <div className="flex justify-between items-start gap-2">
+                        <h5 className="text-xs font-bold text-slate-100 truncate">
+                          {isDanger ? "Threat Alert" : "Scan Completed"} — {notif.videoName}
+                        </h5>
+                        <span className="text-[9px] font-semibold text-slate-500 flex-shrink-0">
+                          {formatRelativeTime(notif.timestamp)}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed line-clamp-2">
+                        {notif.desc}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })
+            )}
           </div>
 
           {/* Footer link */}

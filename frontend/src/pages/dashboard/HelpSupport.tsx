@@ -42,7 +42,7 @@ const HelpSupport: React.FC = () => {
       <div className="flex flex-col gap-2">
         <h1 className="text-3xl font-bold text-white tracking-tight">Help & Technical Support</h1>
         <p className="text-slate-400">
-          Documentation and troubleshooting for the Real-Time AI-Based Safety Monitoring System.
+          Documentation and troubleshooting for AegisSafe.
         </p>
       </div>
 
@@ -69,7 +69,7 @@ const HelpSupport: React.FC = () => {
               <h2 className="text-xl font-semibold text-white">System Overview</h2>
             </div>
             <p className="text-sm text-slate-400 mb-4 leading-relaxed">
-              The system provides real-time safety monitoring using computer vision and AI. It analyzes live video streams to identify potential acts of violence or distress.
+              AegisSafe provides real-time safety monitoring using computer vision and AI. It analyzes live video streams to identify potential acts of violence or distress.
             </p>
             <div className="bg-slate-900/50 p-4 rounded-lg border border-slate-800 flex items-center justify-center">
               <div className="text-xs text-slate-500 font-mono flex flex-wrap items-center justify-center gap-2">

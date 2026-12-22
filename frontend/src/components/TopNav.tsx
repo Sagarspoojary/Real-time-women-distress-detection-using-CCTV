@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { useDashboard } from "../contexts/DashboardContext";
 import NotificationDropdown from "./NotificationDropdown";
@@ -15,8 +16,9 @@ import {
 import { BsShieldFillExclamation } from "react-icons/bs";
 
 const TopNav: React.FC = () => {
+  const navigate = useNavigate();
   const { user } = useAuth();
-  const { toggleMobileSidebar } = useDashboard();
+  const { toggleMobileSidebar, unreadCount } = useDashboard();
   const [time, setTime] = useState(new Date());
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -65,7 +67,7 @@ const TopNav: React.FC = () => {
             <BsShieldFillExclamation className="text-cyan-600 dark:text-cyan-400 text-md shadow-[0_0_10px_rgba(6,182,212,0.4)]" />
           </div>
           <span className="font-bold text-sm tracking-tight text-slate-900 dark:text-white hidden md:inline">
-            Real-Time Safety Monitoring System <span className="text-cyan-600 dark:text-cyan-400">using Computer Vision</span>
+            Aegis<span className="text-cyan-600 dark:text-cyan-400">Safe</span>
           </span>
         </div>
       </div>
@@ -102,7 +104,8 @@ const TopNav: React.FC = () => {
 
         {/* Settings shortcut (goes to Settings page) */}
         <button
-          onClick={() => {}}
+          onClick={() => navigate("/dashboard/settings")}
+          title="Settings"
           className="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer"
         >
           <FiSettings className="text-md" />
@@ -120,7 +123,11 @@ const TopNav: React.FC = () => {
           >
             <FiBell className="text-md" />
             {/* Notification Badge */}
-            <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full animate-pulse" />
+            {unreadCount > 0 && (
+              <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center animate-pulse">
+                {unreadCount > 9 ? "9+" : unreadCount}
+              </span>
+            )}
           </button>
           
           <NotificationDropdown isOpen={notifOpen} onClose={() => setNotifOpen(false)} />

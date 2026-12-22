@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import IncidentCard from "../../components/incident/IncidentCard";
 import type { IncidentData } from "../../components/incident/IncidentCard";
 import IncidentDetails from "../../components/incident/IncidentDetails";
+import { useDashboard } from "../../contexts/DashboardContext";
 import toast from "react-hot-toast";
 import { 
   FiSearch, 
@@ -12,7 +13,15 @@ import {
 } from "react-icons/fi";
 
 const Notifications: React.FC = () => {
-  const [incidents, setIncidents] = useState<IncidentData[]>([]);
+  const {
+    notifications,
+    refreshNotifications,
+    markNotificationRead,
+    markAllNotificationsRead,
+    removeNotification,
+  } = useDashboard();
+
+  const incidents: IncidentData[] = notifications;
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   // Search & Filter conditions
@@ -20,94 +29,36 @@ const Notifications: React.FC = () => {
   const [severityFilter, setSeverityFilter] = useState<string>("all");
   const [readFilter, setReadFilter] = useState<"all" | "unread" | "read">("all");
 
-  // Load incidents from local history + read status dictionary
+  // Refresh backend & local notifications on mount
   useEffect(() => {
-    try {
-      const logs = JSON.parse(localStorage.getItem("distress_ai_history") || "[]");
-      const readStatuses = JSON.parse(localStorage.getItem("distress_ai_read_status") || "{}");
+    refreshNotifications();
+  }, [refreshNotifications]);
 
-      const mapped: IncidentData[] = logs.map((item: any) => {
-        const isAnomaly = 
-          item.model1?.prediction?.toLowerCase() === "violence" || 
-          item.model1?.prediction?.toLowerCase() === "assault" || 
-          item.status?.toLowerCase() === "distress detected";
-
-        const severity = isAnomaly ? "Critical" : "Low";
-        const status = isAnomaly ? "Active" : "Resolved";
-        const desc = isAnomaly 
-          ? `Spatio-temporal classifier triggered: Anomaly predicted with ${(item.model1?.confidence || 0)}% confidence.`
-          : "Surveillance scanning completed. Bounding box tracks registered clear.";
-
-        return {
-          id: item.id,
-          videoName: item.videoName,
-          timestamp: item.timestamp,
-          severity,
-          status,
-          desc,
-          unread: readStatuses[item.id] === undefined ? true : readStatuses[item.id],
-          modelData: item
-        };
-      });
-
-      setIncidents(mapped);
-
-      // Default select the first incident
-      if (mapped.length > 0) {
-        setSelectedId(mapped[0].id);
-      }
-    } catch (err) {
-      console.error("Failed to load incident status logs", err);
+  // Auto-select first incident if none selected or selected was removed
+  useEffect(() => {
+    if (incidents.length === 0) {
+      setSelectedId(null);
+    } else if (!selectedId || !incidents.some((inc) => inc.id === selectedId)) {
+      setSelectedId(incidents[0].id);
     }
-  }, []);
+  }, [incidents, selectedId]);
 
   const handleSelect = (id: string) => {
     setSelectedId(id);
-    
-    // Automatically mark as read on select
-    setIncidents((prev) => 
-      prev.map((inc) => {
-        if (inc.id === id && inc.unread) {
-          // Persist read status
-          const readStatuses = JSON.parse(localStorage.getItem("distress_ai_read_status") || "{}");
-          readStatuses[id] = false;
-          localStorage.setItem("distress_ai_read_status", JSON.stringify(readStatuses));
-          return { ...inc, unread: false };
-        }
-        return inc;
-      })
-    );
+    markNotificationRead(id);
   };
 
   const handleMarkAllRead = () => {
-    const readStatuses = JSON.parse(localStorage.getItem("distress_ai_read_status") || "{}");
-    incidents.forEach((inc) => {
-      readStatuses[inc.id] = false;
-    });
-    localStorage.setItem("distress_ai_read_status", JSON.stringify(readStatuses));
-
-    setIncidents((prev) => prev.map((inc) => ({ ...inc, unread: false })));
+    markAllNotificationsRead();
     toast.success("All alerts marked as read.");
   };
 
   const handleDeleteNotification = (id: string) => {
     try {
-      // 1. Remove from history logs
-      const logs = JSON.parse(localStorage.getItem("distress_ai_history") || "[]");
-      const updatedLogs = logs.filter((x: any) => x.id !== id);
-      localStorage.setItem("distress_ai_history", JSON.stringify(updatedLogs));
-
-      // 2. Remove from read status
-      const readStatuses = JSON.parse(localStorage.getItem("distress_ai_read_status") || "{}");
-      delete readStatuses[id];
-      localStorage.setItem("distress_ai_read_status", JSON.stringify(readStatuses));
-
-      // Update state
-      const updatedIncidents = incidents.filter((x) => x.id !== id);
-      setIncidents(updatedIncidents);
-
+      removeNotification(id);
       if (selectedId === id) {
-        setSelectedId(updatedIncidents.length > 0 ? updatedIncidents[0].id : null);
+        const remaining = incidents.filter((x) => x.id !== id);
+        setSelectedId(remaining.length > 0 ? remaining[0].id : null);
       }
       toast.success("Incident record purged.");
     } catch {

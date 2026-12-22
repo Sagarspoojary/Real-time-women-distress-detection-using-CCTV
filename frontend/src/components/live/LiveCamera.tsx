@@ -68,7 +68,7 @@ const LiveCamera: React.FC<LiveCameraProps> = ({ isActive, isPaused, fps, stream
       {/* 3. Bottom Bar Camera Overlay */}
       <div className="absolute bottom-4 left-4 right-4 flex justify-between items-center z-10 pointer-events-none select-none">
         <span className="text-[9px] font-semibold text-slate-500 uppercase tracking-wider">
-          AI WOMEN SAFETY SYSTEM — LAPTOP CAM
+          AEGISSAFE — LAPTOP CAM
         </span>
         <span className={`text-[9px] font-mono font-bold uppercase tracking-wider
           ${threatActive ? "text-red-400" : "text-cyan-400 glow-cyan"}`}>

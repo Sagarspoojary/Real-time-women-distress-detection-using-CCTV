@@ -19,7 +19,7 @@ export const TermsOfService: React.FC = () => {
   return (
     <LegalLayout
       title="Terms of Service & Operational Agreement"
-      subtitle="Comprehensive terms governing the deployment, licensing, and usage of the Real-Time Safety Monitoring System using Computer Vision surveillance platform."
+      subtitle="Comprehensive terms governing the deployment, licensing, and usage of the AegisSafe surveillance platform."
       effectiveDate="October 20, 2024"
       lastUpdated="October 20, 2026"
       toc={tocItems}

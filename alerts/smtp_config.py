@@ -30,20 +30,29 @@ NEVER commit the actual password to git — .env is in .gitignore.
 """
 
 import os
+try:
+    from dotenv import load_dotenv
+    load_dotenv(override=False)
+except ImportError:
+    pass
 
 # ─── SMTP Server ──────────────────────────────────────────────────────────────
-SMTP_HOST     = os.environ.get("ALERT_SMTP_HOST",     "smtp.gmail.com")
-SMTP_PORT     = int(os.environ.get("ALERT_SMTP_PORT", "587"))
+SMTP_HOST     = os.environ.get("ALERT_SMTP_HOST") or os.environ.get("SMTP_SERVER", "smtp.gmail.com")
+SMTP_PORT     = int(os.environ.get("ALERT_SMTP_PORT") or os.environ.get("SMTP_PORT", "587"))
 USE_TLS       = True   # Always use STARTTLS with Gmail
 
 # ─── Sender Credentials ───────────────────────────────────────────────────────
 # Set these via environment variables or replace the defaults below.
-SMTP_USER     = os.environ.get("ALERT_SMTP_USER",     "womendistress.ai@gmail.com")
-SMTP_PASSWORD = os.environ.get("ALERT_SMTP_PASSWORD", "ebiy leua xbyz nfoz")
+SMTP_USER     = os.environ.get("ALERT_SMTP_USER") or os.environ.get("SMTP_USERNAME") or os.environ.get("SMTP_EMAIL", "womensafetycctv@gmail.com")
+SMTP_PASSWORD = os.environ.get("ALERT_SMTP_PASSWORD") or os.environ.get("SMTP_PASSWORD", "")
 
 # ─── Fixed Recipients ─────────────────────────────────────────────────────────
-# Always sent to BOTH addresses on every alert.
-RECIPIENTS = [
+_env_recipients = [
+    os.environ.get(k, "").strip()
+    for k in ("ALERT_EMAIL_1", "ALERT_EMAIL_2", "ALERT_EMAIL_3")
+    if os.environ.get(k, "").strip()
+]
+RECIPIENTS = _env_recipients or [
     "sagar.23cs125@sode-edu.in",
     "manoj.23cs066@sode-edu.in",
 ]

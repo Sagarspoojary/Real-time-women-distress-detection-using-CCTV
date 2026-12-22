@@ -1,7 +1,7 @@
 """
 services/location_service.py
 ============================
-Thread-safe location store for Women Distress AI backend.
+Thread-safe location store for AegisSafe backend.
 Stores the latest live GPS coordinates received from the React frontend via watchPosition().
 """
 

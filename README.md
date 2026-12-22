@@ -1,4 +1,4 @@
-# 🛡️ Real-Time Women Distress Detection & Safety Surveillance System
+# 🛡️ AegisSafe — Real-Time AI Safety Monitoring & CCTV Surveillance System
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688.svg)](https://fastapi.tiangolo.com/)
@@ -41,7 +41,7 @@
 
 Traditional CCTV surveillance systems are passive recording devices — incidents of violence, harassment, or physical assault are typically reviewed only *after* harm has occurred.
 
-**Women Distress Detection AI** transforms surveillance cameras into **proactive safety systems**. By analyzing real-time video frames through spatio-temporal action transformers, motion tracking, and pedestrian gender classification, the platform:
+**AegisSafe** transforms surveillance cameras into **proactive safety systems**. By analyzing real-time video frames through spatio-temporal action transformers, motion tracking, and pedestrian gender classification, the platform:
 1. Detects violence and physical distress gestures in real time;
 2. Filters alerts through a multi-frame temporal voting engine (triggering high-priority alerts **only when female distress is verified**);
 3. Dispatches automated SMS notifications via TextBee and rich HTML emails with evidence frames;

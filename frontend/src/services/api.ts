@@ -166,6 +166,51 @@ export const sendTestSms = async (
   return response.data;
 };
 
+export interface TextBeeDeviceStatus {
+  configured: boolean;
+  device_id?: string;
+  device_name?: string;
+  enabled?: boolean;
+  online: boolean;
+  last_heartbeat?: string | null;
+  heartbeat_age_minutes?: number | null;
+  heartbeat_interval_minutes?: number;
+  battery_percent?: number | null;
+  network_type?: string | null;
+  sent_sms_count?: number;
+  reason?: string;
+}
+
+export const fetchTextBeeDeviceStatus = async (): Promise<TextBeeDeviceStatus> => {
+  const response = await api.get<{ status: string; device: TextBeeDeviceStatus }>(
+    "/api/v1/settings/notifications/device-status"
+  );
+  return response.data.device;
+};
+
+export interface EmergencySendPayload {
+  incident_id: string;
+  persons: any[];
+  model1?: Record<string, any>;
+  model2?: Record<string, any>;
+  timestamp?: string;
+  video_name?: string;
+  force?: boolean;
+}
+
+export const dispatchEmergencyAlert = async (
+  payload: EmergencySendPayload
+): Promise<{
+  status: string;
+  emails_sent?: number;
+  sms_sent?: boolean;
+  sms_details?: any;
+  reason?: string;
+}> => {
+  const response = await api.post("/api/v1/emergency/send", payload);
+  return response.data;
+};
+
 export interface CameraConfig {
   camera_id: string;
   name: string;

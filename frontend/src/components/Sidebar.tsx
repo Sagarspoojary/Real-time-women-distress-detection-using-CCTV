@@ -38,7 +38,7 @@ const SidebarItem: React.FC<SidebarItemProps> = ({ to, icon, label, collapsed, a
       onClick={onClick}
       className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-semibold select-none transition-all relative group ${
         active 
-          ? "bg-cyan-50 dark:bg-gradient-to-r dark:from-cyan-950/40 dark:to-indigo-950/20 border-l-2 border-cyan-500 text-cyan-700 dark:text-white font-bold" 
+          ? "bg-cyan-50 dark:bg-cyan-950/50 dark:bg-gradient-to-r dark:from-cyan-950/80 dark:to-indigo-950/50 border-l-2 border-cyan-500 dark:border-cyan-400 text-cyan-700 dark:text-cyan-100 font-bold" 
           : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900/30 border-l-2 border-transparent"
       }`}
     >
@@ -114,7 +114,7 @@ const Sidebar: React.FC = () => {
               <BsShieldFillExclamation className="text-cyan-500 dark:text-cyan-400 text-xs" />
             </div>
             <span className="font-extrabold text-xs tracking-wider uppercase text-slate-800 dark:text-white">
-              AI CommandCenter
+              AegisSafe
             </span>
           </div>
         )}
