@@ -110,7 +110,7 @@ const Notifications: React.FC = () => {
         setSelectedId(updatedIncidents.length > 0 ? updatedIncidents[0].id : null);
       }
       toast.success("Incident record purged.");
-    } catch (err) {
+    } catch {
       toast.error("Failed to purge incident log.");
     }
   };

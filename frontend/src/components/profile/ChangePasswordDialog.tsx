@@ -79,7 +79,7 @@ const ChangePasswordDialog: React.FC<ChangePasswordDialogProps> = ({
       await onSave(data);
       reset();
       onClose();
-    } catch (err) {
+    } catch {
       // Error is toasted in the caller
     }
   };

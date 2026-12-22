@@ -6,10 +6,10 @@ import { z } from "zod";
 import { useAuth } from "../contexts/AuthContext";
 import { 
   BsShieldFillExclamation, 
-  BsGoogle,
   BsEye,
   BsEyeSlash 
 } from "react-icons/bs";
+import { FcGoogle } from "react-icons/fc";
 import { BiLoaderAlt } from "react-icons/bi";
 
 // Zod Validation Schema
@@ -185,7 +185,7 @@ const Login: React.FC = () => {
             disabled={loading}
             className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-slate-900/60 border border-slate-800 hover:border-slate-700 hover:bg-slate-900 text-sm text-slate-200 hover:text-white transition-all disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:outline-none"
           >
-            <BsGoogle className="text-red-500 text-sm" /> Sign In with Google
+            <FcGoogle className="text-lg shrink-0" /> Sign In with Google
           </button>
         </div>
 

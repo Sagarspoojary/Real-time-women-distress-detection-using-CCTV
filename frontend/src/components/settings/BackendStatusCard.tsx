@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import axios from "axios";
 import { API_BASE_URL } from "../../services/api";
 import { 
@@ -17,7 +17,7 @@ const BackendStatusCard: React.FC = () => {
   const version = "1.0.0";
   const [loading, setLoading] = useState(false);
 
-  const checkHealth = async (showToast = false) => {
+  const checkHealth = useCallback(async (showToast = false) => {
     setLoading(true);
     if (showToast) {
       toast.loading("Pinging security gateway...", { id: "ping" });
@@ -37,7 +37,7 @@ const BackendStatusCard: React.FC = () => {
       if (showToast) {
         toast.success("Security gateway connection active!", { id: "ping" });
       }
-    } catch (err) {
+    } catch {
       setStatus("disconnected");
       setLatency(null);
       if (showToast) {
@@ -46,12 +46,12 @@ const BackendStatusCard: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [apiUrl]);
 
   // Initial check
   useEffect(() => {
     checkHealth();
-  }, [apiUrl]);
+  }, [checkHealth]);
 
   return (
     <div className="glass-panel p-6 rounded-xl border border-slate-900 space-y-6 text-xs select-none">

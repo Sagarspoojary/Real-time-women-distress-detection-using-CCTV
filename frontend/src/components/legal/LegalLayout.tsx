@@ -77,7 +77,7 @@ export const LegalLayout: React.FC<LegalLayoutProps> = ({
               <BsShieldFillExclamation className="text-cyan-400 text-lg shadow-[0_0_8px_rgba(6,182,212,0.4)]" />
             </div>
             <span className="font-bold text-base tracking-tight text-white">
-              Women Distress <span className="text-cyan-400">AI</span>
+              Safety Monitoring <span className="text-cyan-400">AI</span>
             </span>
           </Link>
         </div>
@@ -214,7 +214,7 @@ export const LegalLayout: React.FC<LegalLayoutProps> = ({
                 </span>
               </div>
               <p className="text-slate-400 text-xs leading-relaxed max-w-md">
-                Developer of Real-Time Women Distress Detection & Safety Surveillance Systems. Engineered in Bengaluru, India. Compliant with Digital Personal Data Protection (DPDP) Act, 2023.
+                Developer of Real-Time Safety Monitoring Systems using Computer Vision & Safety Surveillance. Engineered in Bengaluru, India. Compliant with Digital Personal Data Protection (DPDP) Act, 2023.
               </p>
               <p className="text-[11px] text-slate-500">
                 <strong>Corporate Identification Number (CIN):</strong> U72900KA2024PTC184920<br />

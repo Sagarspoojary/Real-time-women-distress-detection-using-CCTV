@@ -897,7 +897,7 @@ const Settings: React.FC = () => {
                 <div className="grid grid-cols-2 gap-4 font-semibold text-slate-500">
                   <div>
                     <span className="text-[9px] text-slate-500 block uppercase">Project Name</span>
-                    <span className="font-bold text-slate-300">Women Distress Detection AI</span>
+                    <span className="font-bold text-slate-300">Real-Time Safety Monitoring System using Computer Vision</span>
                   </div>
                   <div>
                     <span className="text-[9px] text-slate-500 block uppercase">Version Release</span>

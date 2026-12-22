@@ -72,7 +72,7 @@ const DashboardHome: React.FC = () => {
         }
         setBackendConnected(true);
         setPingLatency(Date.now() - start);
-      } catch (err) {
+      } catch {
         setBackendConnected(false);
         setPingLatency(null);
       }

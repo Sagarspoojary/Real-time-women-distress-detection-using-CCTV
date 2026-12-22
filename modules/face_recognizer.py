@@ -1,6 +1,9 @@
+import base64
+import logging
 import os
 import cv2
-import base64
+
+logger = logging.getLogger(__name__)
 
 class FaceRecognizer:
     def __init__(self):
@@ -11,8 +14,6 @@ class FaceRecognizer:
             os.path.join(os.path.dirname(cv2.__file__), "data", filename),
             os.path.join("models", filename),
             os.path.join("data", filename),
-            r"C:\Users\Manoj\.gemini\antigravity-ide\playground\celestial-telescope\.venv\Lib\site-packages\cv2\data\haarcascade_frontalface_default.xml",
-            r"C:\Users\Manoj\test\venv\Lib\site-packages\cv2\data\haarcascade_frontalface_default.xml",
         ]
 
         cascade_path = None
@@ -25,14 +26,14 @@ class FaceRecognizer:
         if cascade_path is not None and hasattr(cv2, "CascadeClassifier"):
             self.face_cascade = cv2.CascadeClassifier(cascade_path)
             if self.face_cascade.empty():
-                print(f"Warning: Failed to load Haar cascade from: {cascade_path}")
+                logger.warning(f"Failed to load Haar cascade from: {cascade_path}")
                 self.face_cascade = None
             else:
-                print(f"[FaceRecognizer] Successfully loaded Haar cascade from: {cascade_path}")
+                logger.info(f"[FaceRecognizer] Successfully loaded Haar cascade from: {cascade_path}")
         elif cascade_path is not None:
-            print(f"Warning: OpenCV build lacks CascadeClassifier support; found cascade XML at {cascade_path}")
+            logger.warning(f"OpenCV build lacks CascadeClassifier support; found cascade XML at {cascade_path}")
         else:
-            print("Warning: Haar cascade face XML classifier file not found.")
+            logger.warning("Haar cascade face XML classifier file not found.")
 
     def recognize_face(self, person_crop, track_id, video_name=""):
         """
@@ -64,7 +65,7 @@ class FaceRecognizer:
                     fx, fy, fw, fh = faces[0]
                     face_roi = person_crop[fy:fy+fh, fx:fx+fw]
             except Exception as e:
-                print(f"Face cascade detection failed: {e}")
+                logger.warning(f"Face cascade detection failed: {e}")
 
         # If Haar Cascade did not find a face, fallback to cropping the top 30% of the bounding box
         if face_roi is None or face_roi.size == 0:
@@ -78,7 +79,7 @@ class FaceRecognizer:
             base64_str = base64.b64encode(buffer).decode('utf-8')
             face_thumbnail = f"data:image/jpeg;base64,{base64_str}"
         except Exception as e:
-            print(f"Thumbnail encoding failed: {e}")
+            logger.warning(f"Thumbnail encoding failed: {e}")
             face_thumbnail = ""
 
         # Face Recognition Result

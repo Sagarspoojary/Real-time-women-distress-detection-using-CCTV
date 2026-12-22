@@ -52,7 +52,7 @@ const Landing: React.FC = () => {
             <BsShieldFillExclamation className="text-cyan-400 text-xl shadow-[0_0_10px_rgba(6,182,212,0.4)]" />
           </div>
           <span className="font-bold text-lg tracking-tight text-white">
-            Women Distress <span className="text-cyan-400">AI</span>
+            Safety Monitoring <span className="text-cyan-400">AI</span>
           </span>
         </div>
         <nav className="flex items-center gap-3">
@@ -116,7 +116,7 @@ const Landing: React.FC = () => {
           transition={{ delay: 0.2, duration: 0.8 }}
           className="mt-6 text-lg sm:text-xl text-slate-400 max-w-2xl leading-relaxed"
         >
-          Women Distress Detection AI analyzes live video feeds to detect violent incidents, recognize distress body language, track entities, and trigger rapid alerts to authorized personnel.
+          Real-time safety monitoring system using computer vision analyzes live video feeds to detect violent incidents, recognize distress body language, track entities, and trigger rapid alerts to authorized personnel.
         </motion.p>
 
         {/* Hero CTA buttons */}
@@ -154,7 +154,7 @@ const Landing: React.FC = () => {
               Why We Engineered This System
             </h2>
             <p className="mt-4 text-slate-400 leading-relaxed">
-              In public spaces, response time is everything. Relying solely on passive video recording is insufficient. Women Distress Detection AI introduces active surveillance. By identifying signals of physical assault, panic motions, or SOS gestures, the system transforms CCTV systems into proactive safety nets.
+              In public spaces, response time is everything. Relying solely on passive video recording is insufficient. Our real-time safety monitoring system using computer vision introduces active surveillance. By identifying signals of physical assault, panic motions, or SOS gestures, the system transforms CCTV systems into proactive safety nets.
             </p>
             <div className="mt-8 space-y-4">
               <div className="flex items-start gap-4">
@@ -376,7 +376,7 @@ const Landing: React.FC = () => {
         <div className="glass-panel p-12 rounded-3xl border border-slate-800/80 relative overflow-hidden max-w-4xl mx-auto">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(6,182,212,0.05)_0%,transparent_70%)] pointer-events-none" />
           <h2 className="text-3xl font-extrabold text-white tracking-tight">
-            Deploy Women Distress AI Today
+            Deploy Real-Time Safety Monitoring System Today
           </h2>
           <p className="mt-4 text-slate-400 max-w-xl mx-auto leading-relaxed">
             Integrate public cameras and private monitoring systems with high-accuracy spatial tracking and behavior classification.
@@ -411,7 +411,7 @@ const Landing: React.FC = () => {
                 </span>
               </div>
               <p className="text-slate-400 text-xs leading-relaxed">
-                Developer of Real-Time Women Distress Detection & Safety Surveillance Systems. Engineered in Bengaluru, India.
+                Developer of Real-Time Safety Monitoring Systems using Computer Vision & Intelligent Safety Surveillance. Engineered in Bengaluru, India.
               </p>
               <div className="text-[11px] text-slate-500 space-y-1 font-mono pt-1">
                 <p><strong>CIN:</strong> U72900KA2024PTC184920</p>

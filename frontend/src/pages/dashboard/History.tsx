@@ -173,7 +173,7 @@ const History: React.FC = () => {
       localStorage.setItem("distress_ai_history", JSON.stringify(updated));
       setHistory(updated);
       toast.success("Analysis record deleted successfully!");
-    } catch (err) {
+    } catch {
       toast.error("Failed to delete record.");
     } finally {
       setDeleteModalOpen(false);

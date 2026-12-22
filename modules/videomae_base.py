@@ -1,5 +1,8 @@
+import logging
 import torch
 import torch.nn.functional as F
+
+logger = logging.getLogger(__name__)
 from transformers import (
     VideoMAEConfig,
     VideoMAEForVideoClassification,
@@ -85,7 +88,7 @@ class VideoMAEBase:
         missing_keys = load_result.missing_keys
         unexpected_keys = load_result.unexpected_keys
 
-        print(
+        logger.info(
             f"[VideoMAE] Loaded {checkpoint_path} | "
             f"Classes: {len(class_names)} | "
             f"Classifier Shape: {actual_shape} | "

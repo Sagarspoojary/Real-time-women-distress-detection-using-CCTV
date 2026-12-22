@@ -194,7 +194,7 @@ const LiveDetection: React.FC = () => {
         const msg = data.detail || "Failed to start webcam.";
         addSystemEvent(`ERROR: ${msg}`, "alert");
       }
-    } catch (err) {
+    } catch {
       addSystemEvent("ERROR: Could not reach backend. Is the server running?", "alert");
     } finally {
       setIsLoading(false);

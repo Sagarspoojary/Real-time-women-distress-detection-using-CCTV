@@ -65,7 +65,7 @@ const TopNav: React.FC = () => {
             <BsShieldFillExclamation className="text-cyan-600 dark:text-cyan-400 text-md shadow-[0_0_10px_rgba(6,182,212,0.4)]" />
           </div>
           <span className="font-bold text-sm tracking-tight text-slate-900 dark:text-white hidden md:inline">
-            Women Distress <span className="text-cyan-600 dark:text-cyan-400">AI</span>
+            Real-Time Safety Monitoring System <span className="text-cyan-600 dark:text-cyan-400">using Computer Vision</span>
           </span>
         </div>
       </div>

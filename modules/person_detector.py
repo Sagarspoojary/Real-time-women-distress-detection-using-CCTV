@@ -1,5 +1,8 @@
+import logging
 import os
 import subprocess
+
+logger = logging.getLogger(__name__)
 import cv2
 from ultralytics import YOLO
 from modules.weapon_detector import WeaponDetector
@@ -391,7 +394,7 @@ class PersonDetector:
                 if os.path.exists(temp_output):
                     os.remove(temp_output)
             except Exception as e:
-                print(f"FFmpeg re-encoding failed: {e}")
+                logger.warning(f"FFmpeg re-encoding failed: {e}")
                 if os.path.exists(temp_output):
                     if os.path.exists(final_output):
                         os.remove(final_output)

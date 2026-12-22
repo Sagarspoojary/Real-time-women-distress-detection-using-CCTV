@@ -1,7 +1,8 @@
+import logging
 import os
-import cv2
-import torch
 from ultralytics import YOLO
+
+logger = logging.getLogger(__name__)
 from config import (
     WEAPON_MODEL_PATH,
     COCO_MODEL_PATH,
@@ -20,29 +21,29 @@ class WeaponDetector:
         
         # Load firearm detector model
         if not os.path.exists(WEAPON_MODEL_PATH):
-            print(f"Warning: Weapon model weights missing at {WEAPON_MODEL_PATH}. Skipping firearm model.")
+            logger.warning(f"Weapon model weights missing at {WEAPON_MODEL_PATH}. Skipping firearm model.")
             self.firearm_model = None
         else:
             try:
                 # Load custom YOLO model weights
                 self.firearm_model = YOLO(WEAPON_MODEL_PATH)
             except Exception as e:
-                print(f"Error loading custom firearm model: {e}")
+                logger.error(f"Error loading custom firearm model: {e}")
                 self.firearm_model = None
 
         # Load COCO model for fallback/knives/bats
         if not os.path.exists(COCO_MODEL_PATH):
-            print(f"Warning: COCO weights missing at {COCO_MODEL_PATH}. Loading yolo11n.pt online.")
+            logger.warning(f"COCO weights missing at {COCO_MODEL_PATH}. Loading yolo11n.pt online.")
             try:
                 self.coco_model = YOLO("yolo11n.pt")
             except Exception as e:
-                print(f"Error loading online yolo11n model: {e}")
+                logger.error(f"Error loading online yolo11n model: {e}")
                 self.coco_model = None
         else:
             try:
                 self.coco_model = YOLO(COCO_MODEL_PATH)
             except Exception as e:
-                print(f"Error loading COCO model: {e}")
+                logger.error(f"Error loading COCO model: {e}")
                 self.coco_model = None
 
     def detect_weapons(self, frame, video_name=""):
@@ -117,7 +118,7 @@ class WeaponDetector:
                             "category": "Firearms"
                         })
             except Exception as e:
-                print(f"Firearm inference failed: {e}")
+                logger.error(f"Firearm inference failed: {e}")
 
         # 2. Run COCO model for knives and bats
         if self.coco_model is not None:
@@ -157,6 +158,6 @@ class WeaponDetector:
                             "category": category
                         })
             except Exception as e:
-                print(f"COCO inference failed: {e}")
+                logger.error(f"COCO inference failed: {e}")
 
         return detections

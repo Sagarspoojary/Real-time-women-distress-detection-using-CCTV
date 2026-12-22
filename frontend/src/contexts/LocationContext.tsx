@@ -57,7 +57,7 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           return isConfigured;
         }
       }
-    } catch (_) {
+    } catch {
       // Backend not ready or offline — silent
     }
     return false;
@@ -104,11 +104,6 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           isApproximate: isApprox,
           mapsLink: `https://www.google.com/maps?q=${latitude},${longitude}`,
         });
-        console.log(
-          "[Geolocation] Location acquired:",
-          latitude, longitude,
-          `(Accuracy: ${accuracy}m${isApprox ? " — approximate IP estimate" : ""})`
-        );
       },
       (error) => {
         console.warn("[Geolocation] Location request failed or denied:", error.message);
@@ -127,7 +122,7 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   useEffect(() => {
     requestLocation();
-  }, []);
+  }, [requestLocation]);
 
   return (
     <LocationContext.Provider value={{

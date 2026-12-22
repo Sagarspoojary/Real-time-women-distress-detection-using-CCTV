@@ -282,7 +282,7 @@ const CameraSettingsCard: React.FC<CameraSettingsCardProps> = ({
       } else {
         toast("No IP Webcam servers found on the current local subnet.", { icon: "ℹ️" });
       }
-    } catch (err: any) {
+    } catch {
       toast.error("Failed to scan local network.");
     } finally {
       setDiscovering(false);

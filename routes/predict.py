@@ -210,22 +210,17 @@ class EmailPayload(BaseModel):
 
 @router.post("/send-email")
 async def send_email(payload: EmailPayload):
-    # Log the simulated email details to console
-    print("\n" + "="*60)
-    print("🚨 EMERGENCY EMAIL ALERT SYSTEM DISPATCHED")
-    print("="*60)
-    print(f"Recipients: {', '.join(payload.recipients)}")
-    print(f"Subject: Emergency Alert - Female Distress Detected")
-    print("-"*60)
-    print(f"Incident Type: {payload.incident_details.get('incident_type', 'Female Distress')}")
-    print(f"Video Target: {payload.incident_details.get('video_name', 'Unknown')}")
-    print(f"Capture Time: {payload.incident_details.get('timestamp', 'Unknown')}")
-    print(f"Threat Score: {payload.incident_details.get('confidence', '0.00')}")
-    print(f"Entity Track ID: #{payload.incident_details.get('track_id', 'Unknown')}")
-    print(f"Identified Person: {payload.incident_details.get('person_name', 'Unknown Person')}")
-    print("-"*60)
-    print("AI DIAGNOSTICS SUMMARY:")
-    print("Operator attention required. Female distress waving anomaly flagged.")
-    print("="*60 + "\n")
-    
+    # Log the simulated email details
+    logger.info(
+        "EMERGENCY EMAIL ALERT DISPATCHED | recipients=%s | incident_type=%s | "
+        "video=%s | time=%s | confidence=%s | track_id=%s | person=%s",
+        ", ".join(payload.recipients),
+        payload.incident_details.get("incident_type", "Female Distress"),
+        payload.incident_details.get("video_name", "Unknown"),
+        payload.incident_details.get("timestamp", "Unknown"),
+        payload.incident_details.get("confidence", "0.00"),
+        payload.incident_details.get("track_id", "Unknown"),
+        payload.incident_details.get("person_name", "Unknown Person"),
+    )
+
     return {"status": "success", "message": "Emergency alert successfully dispatched to 4 contacts."}

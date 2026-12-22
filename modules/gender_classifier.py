@@ -34,9 +34,12 @@ Pipeline design:
     so vote buffers and locks are freed and don't persist across reappearances
 """
 
+import logging
 import os
 from collections import Counter, deque
 from typing import Optional
+
+logger = logging.getLogger(__name__)
 
 import cv2
 import numpy as np
@@ -181,7 +184,7 @@ class GenderClassifier:
         if SAVE_DEBUG_CROPS:
             os.makedirs(DEBUG_DIR, exist_ok=True)
 
-        print(
+        logger.info(
             f"[GenderClassifier] EfficientNetV2-S loaded on {self.device} | "
             f"weights='{weights_path}' | input=224×224 | "
             f"classes={{0:Male, 1:Female}} | "
@@ -215,7 +218,7 @@ class GenderClassifier:
         crashing the whole application.
         """
         if not os.path.exists(weights_path):
-            print(
+            logger.error(
                 f"[GenderClassifier] ERROR — weights file not found: '{weights_path}'. "
                 "Gender classification will be disabled (returning Unknown)."
             )
@@ -232,7 +235,7 @@ class GenderClassifier:
                 for key in ("state_dict", "model_state_dict", "model", "net"):
                     if key in raw and isinstance(raw[key], dict):
                         state_dict = raw[key]
-                        print(f"[GenderClassifier] Extracted state dict from key '{key}'")
+                        logger.info(f"[GenderClassifier] Extracted state dict from key '{key}'")
                         break
 
             load_result = model.load_state_dict(state_dict, strict=True)
@@ -248,7 +251,7 @@ class GenderClassifier:
             return model
 
         except Exception as exc:
-            print(
+            logger.error(
                 f"[GenderClassifier] ERROR — failed to load model: {exc}. "
                 "Gender classification will be disabled (returning Unknown)."
             )
@@ -369,7 +372,7 @@ class GenderClassifier:
 
         # ── 3. Quality gates ─────────────────────────────────────────────────
         if w < MIN_CROP_W or h < MIN_CROP_H:
-            print(
+            logger.debug(
                 f"[GenderClassifier] Track {track_id} F{frame_number}: "
                 f"SKIP — crop too small ({w}×{h})"
             )
@@ -377,7 +380,7 @@ class GenderClassifier:
 
         gray = cv2.cvtColor(bgr_crop, cv2.COLOR_BGR2GRAY)
         if _is_blurry(gray):
-            print(
+            logger.debug(
                 f"[GenderClassifier] Track {track_id} F{frame_number}: "
                 f"SKIP — crop too blurry (Laplacian < {MAX_BLUR_LAPLACIAN})"
             )
@@ -388,10 +391,10 @@ class GenderClassifier:
             rgb_crop = cv2.cvtColor(bgr_crop, cv2.COLOR_BGR2RGB)
             frame_gender, frame_conf = self._run_inference(rgb_crop)
         except Exception as exc:
-            print(f"[GenderClassifier] Inference error for track {track_id}: {exc}")
+            logger.error(f"[GenderClassifier] Inference error for track {track_id}: {exc}")
             return "Unknown", 0.0
 
-        print(
+        logger.debug(
             f"[GenderClassifier] Track {track_id} F{frame_number}: "
             f"{frame_gender} {frame_conf:.3f} crop={w}×{h}"
         )
@@ -414,7 +417,7 @@ class GenderClassifier:
             and voted_conf >= CACHE_THRESHOLD
         ):
             self._locked[track_id] = (voted_gender, voted_conf)
-            print(
+            logger.info(
                 f"[GenderClassifier] Track {track_id}: LOCKED → "
                 f"{voted_gender} ({voted_conf:.3f}) after {len(buf)} votes"
             )

@@ -42,11 +42,11 @@ const Splash: React.FC = () => {
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.6, duration: 0.8 }}
-          className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl"
+          className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl"
         >
-          Women Distress
+          Real-Time Safety Monitoring System
           <span className="block mt-1 text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-indigo-400 to-purple-400 glow-cyan">
-            Detection AI
+            Using Computer Vision
           </span>
         </motion.h1>
 

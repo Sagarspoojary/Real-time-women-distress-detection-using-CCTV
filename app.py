@@ -96,14 +96,10 @@ if FRONTEND_BUILT:
     if os.path.exists(_assets_dir):
         app.mount("/assets", StaticFiles(directory=_assets_dir), name="spa-assets")
 
-    # Serve favicon and other root-level static files
+    # Serve favicon
     @app.get("/favicon.svg")
     async def favicon():
         return FileResponse(os.path.join(FRONTEND_DIST, "favicon.svg"))
-
-    @app.get("/icons.svg")
-    async def icons():
-        return FileResponse(os.path.join(FRONTEND_DIST, "icons.svg"))
 
     # Root → React app
     @app.get("/")

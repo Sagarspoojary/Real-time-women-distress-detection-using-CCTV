@@ -1,4 +1,7 @@
+import logging
 from modules.violence_detector import ViolenceDetector
+
+logger = logging.getLogger(__name__)
 from modules.distress_detector import DistressDetector
 from modules.person_detector import PersonDetector
 from modules.person_manager import PersonManager
@@ -60,7 +63,7 @@ class WomenDistressPipeline:
                 ]
                 subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             except Exception as e:
-                print(f"FFmpeg copy failed for normal video: {e}")
+                logger.warning(f"FFmpeg copy failed for normal video: {e}")
             return result
 
         # =====================================================
